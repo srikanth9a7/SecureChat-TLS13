@@ -1,0 +1,26 @@
+SECURECHAT LAB — MITM DEFENSE PSEUDOCODE
+
+ATTEMPT VERIFIED CONNECTION(host, server):
+    create TLS 1.3 client context
+    enable certificate validation and hostname verification
+    load only the classroom trust anchor (trusted_ca.pem)
+    connect to the specified host
+
+    IF the server certificate is signed by an untrusted CA:
+        ABORT before any chat message is sent
+    IF the certificate does not name the requested host:
+        ABORT before any chat message is sent
+    IF the server supports only obsolete TLS 1.2:
+        ABORT due to protocol mismatch
+    OTHERWISE:
+        permit the encrypted and authenticated connection
+
+FOR EACH ACCEPTED MESSAGE:
+    validate a short freshness window for the timestamp
+    IF its UUID nonce was already used:
+        reject the repeated submission
+
+Important limitations:
+- The nonce rule limits duplicate message submission, not all kinds of network replay.
+- There is no authenticated user account or end-to-end encryption in this classroom demo.
+- A compromised trusted CA or endpoint is out of scope.

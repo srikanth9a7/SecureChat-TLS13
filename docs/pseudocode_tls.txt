@@ -1,0 +1,25 @@
+SECURECHAT LAB — TLS MESSAGE PSEUDOCODE
+
+CLIENT SEND(sender, message):
+    require sender is an allowed DEMO label
+    require message length is between 1 and 280 characters
+    build TLS client context
+    set minimum supported TLS version to 1.3
+    load LOCAL classroom certificate-authority file
+    require a certificate chain signed by that CA
+    require certificate hostname equals "localhost"
+    connect to the server; STOP if any verification fails
+    build JSON with sender, message, UUIDv4 nonce, current timestamp
+    send JSON through the authenticated TLS tunnel
+    accept only the server's validated response
+    close the connection
+
+SERVER RECEIVE(request):
+    negotiate TLS 1.3 using local server certificate
+    reject oversized/malformed request
+    verify demo sender, message size, UUID, and timestamp
+    reject a nonce if it is already seen in the allowed time window
+    store the message in a bounded, memory-only list
+    return a success response inside the established TLS tunnel
+
+Note: TLS protects traffic between client and server. This is NOT end-to-end encryption.
